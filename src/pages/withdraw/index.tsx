@@ -190,11 +190,11 @@ export default function Withdraw() {
         <div className={styles.statsContainer}>
           <div className={styles.statCard}>
             <h3>Staked Amount</h3>
-            <p className={styles.statValue}>{parseFloat(stakedAmount).toFixed(4)} ETH</p>
+            <p className={styles.statValue}>{parseFloat(stakedAmount || '0').toFixed(4)} ETH</p>
           </div>
           <div className={styles.statCard}>
             <h3>Available to Withdraw</h3>
-            <p className={styles.statValue}>{parseFloat(totalRequested).toFixed(4)} ETH</p>
+            <p className={styles.statValue}>{parseFloat(totalRequested || '0').toFixed(4)} ETH</p>
           </div>
           <div className={styles.statCard}>
             <h3>Pending Withdraw</h3>

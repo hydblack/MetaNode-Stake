@@ -101,7 +101,7 @@ export default function Stake() {
 
       <div className={styles.card}>
         <h2>Staked Amount</h2>
-        <p className={styles.stakedValue}>{stakedAmount} ETH</p>
+        <p className={styles.stakedValue}>{parseFloat(stakedAmount || '0').toFixed(4)} ETH</p>
 
         <label>Amount to Stake</label>
         <input
