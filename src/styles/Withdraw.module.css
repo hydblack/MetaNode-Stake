@@ -1,0 +1,141 @@
+/* components/Withdraw.module.css */
+
+.page {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page h1 {
+  margin-bottom: 8px;
+}
+
+.page p {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #475569;
+}
+
+.card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.statsContainer {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.statCard {
+  flex: 1;
+  background: #f5f5f5;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.statCard h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: #666;
+}
+
+.statValue {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.unstakeSection {
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+.unstakeSection h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: #1e3a8a;
+}
+
+.unstakeSection label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 16px;
+  margin-top: 8px;
+}
+
+.button {
+  width: 100%;
+  padding: 12px 16px;
+  background-color: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.withdrawSection {
+  margin-top: 2rem;
+}
+
+.withdrawSection h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: #1e3a8a;
+}
+
+.withdrawCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f5f5f5;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+}
+
+.withdrawCard h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: #666;
+}
+
+.cooldownInfo {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.desc {
+  margin: 16px 0 16px 0;
+  font-size: 0.875rem;
+  color: #666;
+}
