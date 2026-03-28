@@ -17,6 +17,8 @@ export default function Claim() {
     functionName: 'user',
     args: [BigInt(Pid), address as Address],
   });
+  console.log('User data:', data);
+  const stakedAmount = data?.[0] ? formatUnits(data[0], 18) : '0';
   const finishedMetaNodes = data?.[1] ? formatUnits(data[1], 18) : '0';
   const pendingMetaNode = data?.[2] ? formatUnits(data[2], 18) : '0';
   console.log('Pending Rewards:', data);
@@ -56,6 +58,13 @@ export default function Claim() {
   return (
     <div className={styles.container}>
       <div className={styles.cardContainer}>
+        <div className={styles.card}>
+          <h3>用户质押的代币数量</h3>
+          <p>
+            {isDataLoading ? '...' : parseFloat(stakedAmount).toFixed(4)}
+            <span>ETH</span>
+          </p>
+        </div>
         <div className={styles.card}>
           <h3>已领取的 MetaNode</h3>
           <p>
