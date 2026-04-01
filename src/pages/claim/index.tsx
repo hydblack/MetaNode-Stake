@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { stakeAbi } from '../../assets/abis/stake';
-import { useAccount, useReadContract, useWaitForTransactionReceipt, useWriteContract } from 'wagmi';
+import { useAccount, useReadContract, useWaitForTransactionReceipt, useWatchContractEvent, useWriteContract } from 'wagmi';
 import { Address, formatUnits, zeroAddress } from 'viem';
 import styles from '../../styles/Claim.module.css';
 
@@ -17,11 +17,16 @@ export default function Claim() {
     functionName: 'user',
     args: [BigInt(Pid), address as Address],
   });
+  const { data: pendingMetaNodeData, refetch: refetchPendingMetaNode, isLoading: isPendingMetaNodeLoading } = useReadContract({
+    address: StakeContractAddress,
+    abi: stakeAbi,
+    functionName: 'pendingMetaNode',
+    args: [BigInt(Pid), address as Address],
+  });
   console.log('User data:', data);
   const stakedAmount = data?.[0] ? formatUnits(data[0], 18) : '0';
   const finishedMetaNodes = data?.[1] ? formatUnits(data[1], 18) : '0';
-  const pendingMetaNode = data?.[2] ? formatUnits(data[2], 18) : '0';
-  console.log('Pending Rewards:', data);
+  const pendingMetaNode = pendingMetaNodeData ? formatUnits(pendingMetaNodeData, 18) : '0';
   const { writeContract } = useWriteContract();
   const { status: claimTxStatus } = useWaitForTransactionReceipt({
     hash: claimTxHash as `0x${string}` | undefined,
@@ -55,6 +60,30 @@ export default function Claim() {
       },
     });
   };
+  useEffect(() => {
+    if (!isConnected) return;
+    const interval = setInterval(() => refetchPendingMetaNode(), 10000);
+    return () => clearInterval(interval);
+  }, [isConnected, refetchPendingMetaNode]);
+
+  useWatchContractEvent({
+    address: StakeContractAddress,
+    abi: stakeAbi,
+    eventName: 'Deposit',
+    onLogs: () => refetchPendingMetaNode(),
+  });
+  useWatchContractEvent({
+    address: StakeContractAddress,
+    abi: stakeAbi,
+    eventName: 'RequestUnstake',
+    onLogs: () => refetchPendingMetaNode(),
+  });
+  useWatchContractEvent({
+    address: StakeContractAddress,
+    abi: stakeAbi,
+    eventName: 'Claim',
+    onLogs: () => refetchPendingMetaNode(),
+  });
   return (
     <div className={styles.container}>
       <div className={styles.cardContainer}>

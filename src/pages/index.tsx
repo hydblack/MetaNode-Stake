@@ -116,7 +116,7 @@ export default function Stake() {
         />
 
         <p className={styles.balanceInfo}>
-          Available: {balance ? `${formatUnits(balance.value, 18)} ETH` : 'Loading...'}
+          Available: {balance ? `${parseFloat(formatUnits(balance.value, 18)).toFixed(4)} ETH` : 'Loading...'}
         </p>
 
         <button

@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { Address, formatUnits, parseUnits, zeroAddress } from "viem";
-import { useReadContract, useAccount, useWriteContract, useWaitForTransactionReceipt, usePublicClient } from 'wagmi'
+import { useReadContract, useAccount, useWriteContract, useWaitForTransactionReceipt, usePublicClient, useBlockNumber } from 'wagmi'
 import { stakeAbi } from '../../assets/abis/stake';
 import styles from '../../styles/Withdraw.module.css';
 
 const StakeContractAddress = (process.env.NEXT_PUBLIC_STAKE_ADDRESS as Address) || zeroAddress;
 const Pid = 0;
-const BLOCK_TIME = 12; // 平均出块时间（秒）
 
 export default function Withdraw() {
   const [stakedAmount, setStakedAmount] = useState('');
@@ -21,6 +20,8 @@ export default function Withdraw() {
   const { address, isConnected } = useAccount();
   const publicClient = usePublicClient();
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [avgBlockTime, setAvgBlockTime] = useState<number>(12);
+  const [isFetchingTime, setIsFetchingTime] = useState(false);
 
   const { data: poolData } = useReadContract({
     address: StakeContractAddress,
@@ -29,7 +30,39 @@ export default function Withdraw() {
     args: [BigInt(Pid)],
   });
   const unstakeLockedBlocks = poolData?.[6] ? Number(poolData[6] as bigint) : 0;
-  const cooldownMinutes = (unstakeLockedBlocks * BLOCK_TIME) / 60;
+  const cooldownMinutes = (unstakeLockedBlocks * avgBlockTime) / 60;
+
+  const fetchAvgBlockTime = async () => {
+    if (!publicClient) return;
+    try {
+      setIsFetchingTime(true);
+      const latestBlock = await publicClient.getBlockNumber();
+      const blockNumbers = [];
+      for (let i = 0; i < 10; i++) {
+        blockNumbers.push(latestBlock - BigInt(i));
+      }
+      const blocks = await Promise.all(
+        blockNumbers.map(num => publicClient.getBlock({ blockNumber: num }))
+      );
+      const timestamps = blocks.map(b => Number(b.timestamp));
+      let totalDiff = 0;
+      for (let i = 1; i < timestamps.length; i++) {
+        totalDiff += timestamps[i - 1] - timestamps[i];
+      }
+      const avg = totalDiff / (timestamps.length - 1);
+      setAvgBlockTime(avg);
+    } catch (error) {
+      console.error('Failed to fetch block times', error);
+    } finally {
+      setIsFetchingTime(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAvgBlockTime();
+    const interval = setInterval(fetchAvgBlockTime, 600000);
+    return () => clearInterval(interval);
+  }, [publicClient]);
 
   const { data: stakedBalance, refetch: refetchStakedBalance } = useReadContract({
     address: StakeContractAddress,
@@ -109,7 +142,7 @@ export default function Withdraw() {
         refetchStakedBalance();
       } else {
         setRemainingBlocks(remaining);
-        setRemainingSeconds(remaining * BLOCK_TIME);
+        setRemainingSeconds(remaining * avgBlockTime);
       }
     };
 
@@ -174,13 +207,6 @@ export default function Withdraw() {
   const isUnstakeDisabled = !isConnected || isUnstakeSending;
   const isWithdrawDisabled = !isConnected || isWithdrawSending || parseFloat(readyToWithdraw) === 0;
 
-  const formatCooldown = () => {
-    if (remainingSeconds <= 0) return null;
-    const minutes = Math.floor(remainingSeconds / 60);
-    const seconds = remainingSeconds % 60;
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-  };
-
   return (
     <div className={styles.page}>
       <h1>Withdraw</h1>
@@ -232,11 +258,7 @@ export default function Withdraw() {
               <p className={styles.statValue}>{parseFloat(readyToWithdraw).toFixed(4)} ETH</p>
             </div>
             <div className={styles.cooldownInfo}>
-              {remainingSeconds > 0 ? (
-                <>Cooldown: {formatCooldown()}</>
-              ) : (
-                <>{cooldownMinutes.toFixed(0)} min cooldown</>
-              )}
+              {cooldownMinutes.toFixed(0)} min cooldown
             </div>
           </div>
           <div className={styles.desc}>

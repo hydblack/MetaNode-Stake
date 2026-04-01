@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { ConnectButton, Web3Provider } from 'my-web3-connector';
 
 export default function Header() {
   const router = useRouter();
@@ -32,7 +32,9 @@ export default function Header() {
           Claim
         </Link>
       </nav>
-      <ConnectButton />
+      <Web3Provider>
+        <ConnectButton />
+      </Web3Provider>
     </header>
   );
 }
